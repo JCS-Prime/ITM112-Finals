@@ -24,6 +24,7 @@ class StudentController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:students,email'],
+           'status' => ['sometimes', 'required', 'in:Active,Inactive'],
         ]);
 
         $student = Student::create($validated);
@@ -44,24 +45,26 @@ class StudentController extends Controller
 
     // PUT/PATCH: /api/students/{id}
     public function update(Request $request, Student $student)
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('students', 'email')->ignore($student->id),
-            ],
-        ]);
+{
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'email' => [
+            'required',
+            'email',
+            'max:255',
+            Rule::unique('students', 'email')->ignore($student->id),
+        ],
+        'status' => ['sometimes', 'required', 'in:Active,Inactive'],
+    ]);
 
-        $student->update($validated);
+    $student->update($validated);
 
-        return response()->json([
-            'message' => 'Student updated successfully.',
-            'data' => $student->fresh(),
-        ]);
-    }
+    return response()->json([
+        'message' => 'Student updated successfully.',
+        'data' => $student->fresh(),
+    ]);
+}
+
 
     // DELETE: /api/students/{id}
     public function destroy(Student $student)
