@@ -17,3 +17,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Student CRUD routes
     Route::apiResource('students', StudentController::class);
 });
+Route::get('/ping', function () {
+    return response()->json([
+        'status' => 'ok',
+        'message' => 'Laravel API is running',
+        'author' => 'raymond',
+    ]);
+});
