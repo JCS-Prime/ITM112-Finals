@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import {
   View,
@@ -20,10 +19,7 @@ import {
   updateStudent,
 } from '../services/studentService';
 
-type Props = NativeStackScreenProps<
-  RootStackParamList,
-  'StudentForm'
->;
+type Props = NativeStackScreenProps<RootStackParamList, 'StudentForm'>;
 
 export default function StudentFormScreen({
   navigation,
@@ -34,6 +30,7 @@ export default function StudentFormScreen({
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [status, setStatus] = useState<'Active' | 'Inactive'>('Active');
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -48,11 +45,10 @@ export default function StudentFormScreen({
         const response = await getStudent(id);
         setName(response.data.name);
         setEmail(response.data.email);
+        setStatus(response.data.status);
       } catch (err) {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Failed to load student.'
+          err instanceof Error ? err.message : 'Failed to load student.'
         );
       } finally {
         setLoading(false);
@@ -75,6 +71,7 @@ export default function StudentFormScreen({
       const student = {
         name: name.trim(),
         email: email.trim(),
+        status,
       };
 
       if (isEditing && studentId !== undefined) {
@@ -88,9 +85,7 @@ export default function StudentFormScreen({
       navigation.goBack();
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Failed to save student.'
+        err instanceof Error ? err.message : 'Failed to save student.'
       );
     } finally {
       setSaving(false);
@@ -131,6 +126,46 @@ export default function StudentFormScreen({
         autoCapitalize="none"
         editable={!saving}
       />
+
+      <Text style={styles.label}>Student Status</Text>
+
+      <View style={styles.statusContainer}>
+        <TouchableOpacity
+          style={[
+            styles.statusButton,
+            status === 'Active' && styles.selectedStatus,
+          ]}
+          onPress={() => setStatus('Active')}
+          disabled={saving}
+        >
+          <Text
+            style={[
+              styles.statusText,
+              status === 'Active' && styles.selectedStatusText,
+            ]}
+          >
+            Active
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.statusButton,
+            status === 'Inactive' && styles.selectedStatus,
+          ]}
+          onPress={() => setStatus('Inactive')}
+          disabled={saving}
+        >
+          <Text
+            style={[
+              styles.statusText,
+              status === 'Inactive' && styles.selectedStatusText,
+            ]}
+          >
+            Inactive
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       {error !== '' && (
         <Text style={styles.error}>{error}</Text>
@@ -184,6 +219,30 @@ const styles = StyleSheet.create({
     padding: 14,
     fontSize: 15,
     marginBottom: 20,
+  },
+  statusContainer: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 20,
+  },
+  statusButton: {
+    flex: 1,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#D5D9DE',
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  selectedStatus: {
+    backgroundColor: '#20364B',
+    borderColor: '#20364B',
+  },
+  statusText: {
+    color: '#20364B',
+    fontWeight: '700',
+  },
+  selectedStatusText: {
+    color: '#FFFFFF',
   },
   button: {
     backgroundColor: '#20364B',

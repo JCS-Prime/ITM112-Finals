@@ -6,6 +6,7 @@ export type Student = {
   id: number;
   name: string;
   email: string;
+  status: 'Active' | 'Inactive';
   created_at: string;
   updated_at: string;
 };
@@ -54,9 +55,13 @@ export async function getStudent(id: number): Promise<StudentResponse> {
 
 // CREATE student
 export async function createStudent(
-  student: { name: string; email: string }
+  student: {
+    name: string;
+    email: string;
+    status: 'Active' | 'Inactive';
+  }
 ): Promise<StudentResponse> {
-  const headers = await getAuthHeaders();
+const headers = await getAuthHeaders();
 
   return apiRequest('/students', {
     method: 'POST',
@@ -68,7 +73,11 @@ export async function createStudent(
 // UPDATE student
 export async function updateStudent(
   id: number,
-  student: { name: string; email: string }
+  student: {
+    name: string;
+    email: string;
+    status: 'Active' | 'Inactive';
+  }
 ): Promise<StudentResponse> {
   const headers = await getAuthHeaders();
 

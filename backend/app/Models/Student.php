@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Student extends Model
 {
-    protected $fillable = ['name', 'email'];
+    protected $fillable = ['name', 'email','status'];
 
     // ONE-TO-ONE: a student has one locker
     public function locker(): HasOne
